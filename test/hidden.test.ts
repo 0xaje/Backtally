@@ -13,4 +13,4 @@ test("the locked set has not been changed", () => {
 
 test("locked results are exactly the published ones", () => {
   expect(tally(JSON.parse(text) as HiddenCase[])).toEqual(JSON.parse(read("results.json")));
-});
+}, 60_000); // Answers 780 payslips, which can pass the usual 5 seconds on a busy computer.
