@@ -147,3 +147,8 @@ textarea { width: 100%; padding: 10px; border: 2px solid var(--ink); border-radi
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .feedback { padding-top: 0; }
 [aria-disabled="true"] { opacity: .7; }
+@media (max-width: 359px) {
+  .paper { padding-left: 16px; padding-right: 16px; }
+  .compare { font-size: 15px; }
+  .compare th + th, .compare td { padding-left: 8px; }
+}
