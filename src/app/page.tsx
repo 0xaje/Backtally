@@ -2,6 +2,7 @@ import Link from "next/link";
 import { exampleB } from "../engine/examples.ts";
 import { correctPlan, payFor } from "../engine/hourly/pay.ts";
 import { formatMoney } from "../engine/money.ts";
+import { LiveLine } from "../ui/LiveTotals.tsx";
 import { Logo } from "../ui/Logo.tsx";
 
 export default function Home() {
@@ -36,6 +37,8 @@ export default function Home() {
         <Link href="/fool" className="plain">Don’t trust it? Try to fool it</Link>
         <Link href="/month?example=a" className="plain">Paid monthly? See a Nigerian example</Link>
         <p className="promise">No email. No name.<br />Your pay stays on your device.</p>
+        <LiveLine />
+        <nav aria-label="More about Backtally" className="more"><Link href="/group">Is it only me?</Link><Link href="/accuracy">How often is it right?</Link><Link href="/built">How it’s built</Link></nav>
       </div>
     </main>
   );
