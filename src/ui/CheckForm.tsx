@@ -6,6 +6,8 @@ import { hourlyStore } from "./engine.ts";
 import { blankDraft, newShift, readDraft, toDraft, type Draft, type ShiftDraft } from "./form.ts";
 import { Logo } from "./Logo.tsx";
 import { PayKind } from "./PayKind.tsx";
+import { RotaBox } from "./RotaBox.tsx";
+import type { RotaShift } from "./rota.ts";
 
 /** Screen 5: pay rules, shifts and the amount paid. */
 export function CheckForm() {
@@ -30,6 +32,14 @@ export function CheckForm() {
   const money = (key: "rate" | "previousRate" | "paid" | "eveningExtra" | "weekendExtra", label: string, hint: string) => (
     <label>{label}<input inputMode="decimal" autoComplete="off" placeholder={hint} value={draft[key]} onChange={(e) => set(key, e.target.value)} /></label>
   );
+
+  /** Pasted shifts go after the ones already typed. Empty ones make way. */
+  const addRota = (found: RotaShift[]) => setDraft((d) => ({
+    ...d, shifts: [
+      ...d.shifts.filter((s) => s.date || s.start || s.end),
+      ...found.map((f) => ({ ...newShift(`n${nextId.current++}`), date: f.date, start: f.start, end: f.end, breakMinutes: String(f.breakMinutes) })),
+    ],
+  }));
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -81,6 +91,7 @@ export function CheckForm() {
             </div>
           </details>
           <h2>Your shifts</h2>
+          <RotaBox usa={draft.currency === "USD"} onAdd={addRota} />
           <div>
             {draft.shifts.map((s, i) => (
               <fieldset key={s.id}>
