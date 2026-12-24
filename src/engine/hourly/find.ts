@@ -28,6 +28,8 @@ export interface HourlyResult {
   /** Positive when the person was paid too little. */
   shortfall: Money;
   tested: TestedMistake[];
+  /** How many exact versions of single mistakes were worked out. */
+  versionsTested: number;
   explanations: Explanation[];
   /** Some times were marked as unsure, so even an exact match should be checked first. */
   timesUnsure: boolean;
@@ -81,10 +83,11 @@ export function findMistake(input: HourlyInput): HourlyResult {
   const singles = variants.filter(({ lines }) => lines.total === paid);
   const tested = KIND_ORDER.flatMap((kind): TestedMistake[] => {
     const own = variants.filter((v) => v.variant.kind === kind);
-    const shown = own.find((v) => v.lines.total === paid) ?? own[0];
+    // Shows the version that comes closest, so the screen never hides a near miss.
+    const shown = own.toSorted((x, y) => Math.abs(x.lines.total - paid) - Math.abs(y.lines.total - paid))[0];
     return shown ? [{ kind, name: MISTAKES[kind].name, amount: shown.lines.total, fits: shown.lines.total === paid }] : [];
   });
-  const base = { correct, shortfall: correct.total - paid, tested, timesUnsure: shifts.some((s) => s.sureness !== "sure") };
+  const base = { correct, shortfall: correct.total - paid, tested, versionsTested: variants.length, timesUnsure: shifts.some((s) => s.sureness !== "sure") };
 
   if (paid === correct.total) return { ...base, status: "correct", explanations: [] };
   if (singles.length) {
