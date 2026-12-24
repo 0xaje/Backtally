@@ -1,0 +1,30 @@
+{
+  "one mistake": {
+    "total": 280,
+    "right": 247,
+    "unsure": 33,
+    "wrong": 0,
+    "wrongAsFinding": 0
+  },
+  "no known cause": {
+    "total": 300,
+    "right": 300,
+    "unsure": 0,
+    "wrong": 0,
+    "wrongAsFinding": 0
+  },
+  "two mistakes": {
+    "total": 100,
+    "right": 61,
+    "unsure": 35,
+    "wrong": 4,
+    "wrongAsFinding": 3
+  },
+  "one time misremembered": {
+    "total": 100,
+    "right": 88,
+    "unsure": 12,
+    "wrong": 0,
+    "wrongAsFinding": 0
+  }
+}
