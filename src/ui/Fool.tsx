@@ -125,7 +125,8 @@ export function Fool() {
       {result.correct.total !== reveal.shouldPay && <p className="problems" role="alert">The database and the app disagree on the correct pay: {money(reveal.shouldPay)} and {money(result.correct.total)}. That is our bug, not yours.</p>}
       <div className="actions">
         <button type="button" className="main" onClick={again}>Hide another mistake</button>
-        <Link href="/check" className="second">Check my own pay</Link>
+        <Link href="/accuracy" className="second">See how often it’s right</Link>
+        <Link href="/check" className="plain">Check my own pay</Link>
       </div>
     </main>
   );

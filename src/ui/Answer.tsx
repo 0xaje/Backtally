@@ -8,6 +8,7 @@ import type { HourlyInput, MistakeKind } from "../engine/hourly/types.ts";
 import { shiftEnd } from "../engine/hourly/pay.ts";
 import { formatMoney } from "../engine/money.ts";
 import { CopyMessage } from "./CopyMessage.tsx";
+import { Feedback } from "./Feedback.tsx";
 import { Logo } from "./Logo.tsx";
 
 interface Props { input: HourlyInput; result: HourlyResult; example: boolean }
@@ -24,6 +25,8 @@ export function Answer({ input, result, example }: Props) {
   const money = (m: number) => formatMoney(m, input.rules.currency);
   const gap = result.shortfall;
   const owed = gap > 0 ? `You are owed ${money(gap)}` : `You were paid ${money(-gap)} too much`;
+
+  const best = found ?? (result.status === "possible" && left.length === 1 ? left[0]! : null);
 
   let title: string;
   if (result.status === "correct") title = "Your pay is right";
@@ -58,8 +61,11 @@ export function Answer({ input, result, example }: Props) {
       {result.status === "unexplained" && <Gap input={input} result={result} example={example} />}
 
       {(found || result.status === "unexplained" || result.status === "possible") && (
-        <CopyMessage text={payrollMessage(input, result, found ?? (result.status === "possible" && left.length === 1 ? left[0] : undefined))} label={found ? "Copy message for payroll" : "Copy question for payroll"} />
+        <CopyMessage text={payrollMessage(input, result, best ?? undefined)} label={found ? "Copy message for payroll" : "Copy question for payroll"} />
       )}
+
+      {!example && result.status === "correct" && <Feedback kind="correct" name="Pay is right" />}
+      {!example && best && <Feedback key={best.kinds.join()} kind={best.kinds.length === 1 ? best.kinds[0]! : "two-mistakes"} name={best.kinds.length === 1 ? MISTAKES[best.kinds[0]!].name : "Two mistakes together"} />}
 
       <div className="lower">
         {question ? (
@@ -74,6 +80,7 @@ export function Answer({ input, result, example }: Props) {
             {answers.length > 0 && <button type="button" className="second" onClick={() => setAnswers([])}>Change my answer</button>}
             <Link href={example ? "/check?from=example" : "/check"} className="second">{example ? "Change a number and try again" : "Change my numbers"}</Link>
             {example && <Link href="/check" className="second">Check my own pay</Link>}
+            {result.status !== "correct" && <Link href="/group" className="second">Did this happen to others?</Link>}
             <Link href="/" className="plain">Back to the start</Link>
           </>
         )}

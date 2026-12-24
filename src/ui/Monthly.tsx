@@ -6,6 +6,7 @@ import { formatMoney } from "../engine/money.ts";
 import { describeChanges, type LineChange, type MonthlyInput, type MonthlyResult, type SlipCheck } from "../engine/monthly/compare.ts";
 import { CopyMessage } from "./CopyMessage.tsx";
 import { monthlyStore, runMonthly } from "./engine.ts";
+import { Feedback } from "./Feedback.tsx";
 import { Logo } from "./Logo.tsx";
 import { Notice } from "./Notice.tsx";
 
@@ -71,7 +72,9 @@ export function Monthly() {
       {gap === 0 && result.label === "estimate" && <p className="aside">The numbers match, but a match is not proof. Check it against the payslip.</p>}
       {gap !== undefined && gap !== 0 && result.label === "checked" && <p className="aside">No line on the payslip says why. Small amounts are easy to ignore, so Backtally always shows them.</p>}
       {result.askFor.length > 0 && <CopyMessage label="Copy questions for payroll" text={["Hello,", "", "Please could you help me understand my pay?", "", ...result.askFor.map((q) => `- ${q}`), "", "Thank you."].join("\n")} />}
+      {!example && result.label === "checked" && <Feedback kind="monthly" name="Monthly pay explained" />}
       <div className="lower">
+        {gap !== undefined && gap !== 0 && <Link href="/group" className="main">Did this happen to others?</Link>}
         <Link href={example ? "/check/monthly?from=example" : "/check/monthly"} className="second">{example ? "Change a number and try again" : "Change my numbers"}</Link>
         <Link href="/" className="plain">Back to the start</Link>
       </div>
