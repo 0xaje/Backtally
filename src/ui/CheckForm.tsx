@@ -2,9 +2,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { exampleB } from "../engine/examples.ts";
-import { clearInput, loadInput, saveInput } from "./engine.ts";
+import { hourlyStore } from "./engine.ts";
 import { blankDraft, newShift, readDraft, toDraft, type Draft, type ShiftDraft } from "./form.ts";
 import { Logo } from "./Logo.tsx";
+import { PayKind } from "./PayKind.tsx";
 
 /** Screen 5: pay rules, shifts and the amount paid. */
 export function CheckForm() {
@@ -17,7 +18,7 @@ export function CheckForm() {
 
   useEffect(() => {
     const fromExample = new URLSearchParams(window.location.search).get("from") === "example";
-    const saved = fromExample ? exampleB : loadInput();
+    const saved = fromExample ? exampleB : hourlyStore.load();
     if (saved) setDraft(toDraft(saved));
     setExample(fromExample);
   }, []);
@@ -34,7 +35,7 @@ export function CheckForm() {
     event.preventDefault();
     const read = readDraft(draft);
     if ("problems" in read) { setProblems(read.problems); return; }
-    if (!saveInput(read.input)) { setProblems(["Your browser is blocking storage for this page. Allow it, or leave private mode, and try again."]); return; }
+    if (!hourlyStore.save(read.input)) { setProblems(["Your browser is blocking storage for this page. Allow it, or leave private mode, and try again."]); return; }
     router.push("/find");
   };
 
@@ -44,6 +45,7 @@ export function CheckForm() {
         <Logo />
         <h1>Check my own pay</h1>
         <p>{example ? "These are example numbers. Change any of them and see what happens." : "Your numbers stay in this browser tab and are gone when you close it."}</p>
+        <PayKind now="hourly" />
       </div>
       {problems.length > 0 && (
         <div className="problems" role="alert" tabIndex={-1} ref={problemBox}>
@@ -113,7 +115,7 @@ export function CheckForm() {
         </div>
         <div className="actions">
           <button type="submit" className="main">Find the mistake</button>
-          <button type="button" className="plain" onClick={() => { clearInput(); setDraft(blankDraft()); setExample(false); setProblems([]); }}>Clear everything</button>
+          <button type="button" className="plain" onClick={() => { hourlyStore.clear(); setDraft(blankDraft()); setExample(false); setProblems([]); }}>Clear everything</button>
         </div>
       </form>
     </main>

@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
-import { exampleB, exampleC } from "../src/engine/examples.ts";
+import { exampleA, exampleB, exampleC } from "../src/engine/examples.ts";
 import { findMistake } from "../src/engine/hourly/find.ts";
 import { payrollMessage } from "../src/engine/hourly/message.ts";
+import { blankMonthly, readMonthly, toMonthlyDraft } from "../src/ui/monthlyForm.ts";
 import { blankDraft, newShift, readDraft, toDraft } from "../src/ui/form.ts";
 
 test("the example survives a trip through the form unchanged", () => {
@@ -23,4 +24,16 @@ test("the payroll message names the amount and how to check it", () => {
 });
 test("with no answer, the message asks and does not guess", () => {
   expect(payrollMessage(exampleC, findMistake(exampleC))).toContain("I could not find the reason");
+});
+
+test("the monthly example survives a trip through the form unchanged", () => {
+  expect(readMonthly(toMonthlyDraft(exampleA))).toEqual({ input: exampleA });
+});
+test("an unknown new amount is passed on as unknown, never as zero", () => {
+  const d = { ...toMonthlyDraft(exampleA), have: "last" as const };
+  d.lines = d.lines.map((l) => (l.name === "Loan B" ? { ...l, said: "unknown" as const } : l));
+  expect(readMonthly(d)).toMatchObject({ input: { saidChanges: [{ name: "Loan B", amount: null }] } });
+});
+test("an empty monthly form says what is missing", () => {
+  expect(readMonthly(blankMonthly())).toMatchObject({ problems: [expect.stringContaining("last month’s payslip"), expect.stringContaining("this month’s payslip")] });
 });

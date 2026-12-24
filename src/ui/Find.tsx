@@ -1,12 +1,12 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { exampleB, exampleC } from "../engine/examples.ts";
 import type { HourlyResult } from "../engine/hourly/find.ts";
 import type { HourlyInput } from "../engine/hourly/types.ts";
 import { formatMoney } from "../engine/money.ts";
 import { Answer } from "./Answer.tsx";
-import { loadInput, runHourly } from "./engine.ts";
+import { hourlyStore, runHourly } from "./engine.ts";
+import { Notice } from "./Notice.tsx";
 import { Logo } from "./Logo.tsx";
 
 type State =
@@ -24,7 +24,7 @@ export function Find() {
     let live = true;
     const name = new URLSearchParams(window.location.search).get("example");
     const example = name === "b" ? exampleB : name === "c" ? exampleC : null;
-    const input = example ?? loadInput();
+    const input = example ?? hourlyStore.load();
     if (!input) { setState({ step: "empty" }); return; }
     runHourly(input).then(
       (result) => live && setState({ step: "ready", input, result, example: example !== null }),
@@ -34,18 +34,9 @@ export function Find() {
   }, []);
 
   if (state.step === "loading") return <Notice title="Checking your pay" text="This happens on your device." />;
-  if (state.step === "empty") return <Notice title="Nothing to check yet" text="Add your pay rules, your shifts and what you were paid." link />;
-  if (state.step === "error") return <Notice title="That didn’t work" text={state.message} link />;
+  if (state.step === "empty") return <Notice title="Nothing to check yet" text="Add your pay rules, your shifts and what you were paid." link="/check" />;
+  if (state.step === "error") return <Notice title="That didn’t work" text={state.message} link="/check" />;
   return showAnswer ? <Answer {...state} /> : <Search {...state} onDone={() => { setShowAnswer(true); window.scrollTo(0, 0); }} />;
-}
-
-function Notice({ title, text, link }: { title: string; text: string; link?: boolean }) {
-  return (
-    <main className="page">
-      <div className="top"><Logo /><h1>{title}</h1><p role="status">{text}</p></div>
-      {link && <div className="actions"><Link href="/check" className="main">Check my own pay</Link></div>}
-    </main>
-  );
 }
 
 const WORDS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];

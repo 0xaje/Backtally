@@ -95,3 +95,13 @@ details > div { display: flex; flex-direction: column; gap: 14px; padding: 8px 0
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 .hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.kinds { margin-top: 10px; }
+.kinds [aria-current] { background: var(--mark); }
+
+/* Screen 7 */
+.compare s { text-decoration-color: var(--red); text-decoration-thickness: 3px; }
+.compare caption { text-align: left; font-weight: 700; padding-bottom: 10px; }
+.label { align-self: flex-start; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 4px; font-size: 16px; font-weight: 700; }
+.line-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.aside { padding: 20px 24px 0; }

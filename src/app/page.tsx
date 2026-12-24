@@ -33,6 +33,7 @@ export default function Home() {
         </div>
         <Link href="/find?example=b" className="main">Find the missing {missing}</Link>
         <Link href="/check" className="second">Check my own pay</Link>
+        <Link href="/month?example=a" className="plain">Paid monthly? See a Nigerian example</Link>
         <p className="promise">No email. No name.<br />Your pay stays on your device.</p>
       </div>
     </main>
