@@ -7,7 +7,7 @@ export function CopyMessage({ text, label }: { text: string; label: string }) {
     try { await navigator.clipboard.writeText(text); setState("copied"); } catch { setState("failed"); }
   };
   return (
-    <section className="message" aria-label="Message for payroll">
+    <section className="message note" aria-label="Message for payroll">
       <p className="message-text">{text}</p>
       <button type="button" className="main" onClick={copy}>{state === "copied" ? "Message copied" : label}</button>
       <p role="status" className="small">

@@ -7,8 +7,9 @@ import { describeChanges, type LineChange, type MonthlyInput, type MonthlyResult
 import { CopyMessage } from "./CopyMessage.tsx";
 import { monthlyStore, runMonthly } from "./engine.ts";
 import { Feedback } from "./Feedback.tsx";
-import { Logo } from "./Logo.tsx";
+import { Masthead } from "./Masthead.tsx";
 import { Notice } from "./Notice.tsx";
+import { Swap } from "./Swap.tsx";
 
 type State = { step: "loading" } | { step: "empty" } | { step: "error"; message: string } | { step: "ready"; input: MonthlyInput; result: MonthlyResult; example: boolean };
 
@@ -41,38 +42,44 @@ export function Monthly() {
   const title = result.label === "not-enough" ? "A payslip is needed to say why" : parts.length > 0 && parts.length <= 3 ? parts.join(" ") : parts.length ? `${parts.length} things changed` : unknown ? "One piece is missing" : "No line changed";
   const change = result.totalChange;
 
+  const before = result.lastCheck?.sum ?? input.bankLast, after = input.bankNow ?? result.expected;
   return (
-    <main className="page">
-      <div className="top">
-        <Logo />
-        <h1 style={title.length > 45 ? { fontSize: 36 } : undefined}>{title}</h1>
+    <main className="answer">
+      <header className="hero">
+        <Masthead />
+        <h1 className={title.length > 45 ? "long" : undefined}>{title}</h1>
         <span className="label">{example ? "Example. " : ""}{LABEL[result.label]}</span>
+        {before !== undefined && after !== undefined && <Swap mistake={false} from={{ label: "Take-home last month", value: money(before) }} to={{ label: input.bankNow === undefined ? "Should be this month" : "Reached the bank this month", value: money(after) }} />}
         {result.label === "not-enough" && <p>{change === undefined ? "" : change === 0 ? "Your pay did not change. " : `Your pay went ${change > 0 ? "up" : "down"} by ${money(Math.abs(change))}. `}Many different changes could give that number, so Backtally won’t guess.</p>}
         {unknown && <p>{result.unknownLines.join(" and ")} changed by an amount you don’t know. Without the payslip, nobody can work that out from the bank amount.</p>}
-      </div>
-      {result.label !== "not-enough" && (
+      </header>
+      <div className="columns">
+        {result.label !== "not-enough" && (
         <section className="paper" aria-label="The proof">
-          {result.changes.length > 0 && (
-            <table className="compare">
-              <caption>Only these lines changed</caption>
-              <thead><tr><th scope="col">Line</th><th scope="col">Last month</th><th scope="col">This month</th></tr></thead>
-              <tbody>{result.changes.map((c, i) => <Row key={i} change={c} money={money} />)}</tbody>
-            </table>
-          )}
-          <dl className="rows">
-            <div><dt>Take-home last month</dt><dd>{money(result.lastCheck!.sum)}</dd></div>
-            <div><dt>{unknown ? "This month without that change" : result.label === "estimate" ? "Estimate for this month" : "Should be this month"}</dt><dd>{money(result.expected!)}</dd></div>
-            {input.bankNow !== undefined && <div><dt>Reached the bank</dt><dd>{money(input.bankNow)}</dd></div>}
-          </dl>
-          {gap !== undefined && <div className="between"><strong>{unknown ? "Still unknown" : gap > 0 ? "Extra, not explained" : "Not explained"}</strong><span className="big-money" style={gap === 0 ? { color: "inherit" } : { fontSize: 48 }}>{money(Math.abs(gap))}</span></div>}
-          <SlipNotes when="last month’s" check={result.lastCheck} money={money} />
-          <SlipNotes when="this month’s" check={result.currentCheck} money={money} />
-        </section>
-      )}
-      {gap === 0 && result.label === "estimate" && <p className="aside">The numbers match, but a match is not proof. Check it against the payslip.</p>}
-      {gap !== undefined && gap !== 0 && result.label === "checked" && <p className="aside">No line on the payslip says why. Small amounts are easy to ignore, so Backtally always shows them.</p>}
-      {result.askFor.length > 0 && <CopyMessage label="Copy questions for payroll" text={["Hello,", "", "Please could you help me understand my pay?", "", ...result.askFor.map((q) => `- ${q}`), "", "Thank you."].join("\n")} />}
-      {!example && result.label === "checked" && <Feedback kind="monthly" name="Monthly pay explained" />}
+            {result.changes.length > 0 && (
+              <table className="compare">
+                <caption>Only these lines changed</caption>
+                <thead><tr><th scope="col">Line</th><th scope="col">Last month</th><th scope="col">This month</th></tr></thead>
+                <tbody>{result.changes.map((c, i) => <Row key={i} change={c} money={money} />)}</tbody>
+              </table>
+            )}
+            <dl className="rows">
+              <div><dt>Take-home last month</dt><dd>{money(result.lastCheck!.sum)}</dd></div>
+              <div><dt>{unknown ? "This month without that change" : result.label === "estimate" ? "Estimate for this month" : "Should be this month"}</dt><dd>{money(result.expected!)}</dd></div>
+              {input.bankNow !== undefined && <div><dt>Reached the bank</dt><dd>{money(input.bankNow)}</dd></div>}
+            </dl>
+            {gap !== undefined && <div className="between"><strong>{unknown ? "Still unknown" : gap > 0 ? "Extra, not explained" : "Not explained"}</strong><span className="big-money" style={gap === 0 ? { color: "inherit" } : { fontSize: 48 }}>{money(Math.abs(gap))}</span></div>}
+            <SlipNotes when="last month’s" check={result.lastCheck} money={money} />
+            <SlipNotes when="this month’s" check={result.currentCheck} money={money} />
+          </section>
+        )}
+        <div className="stack">
+          {gap === 0 && result.label === "estimate" && <p className="aside">The numbers match, but a match is not proof. Check it against the payslip.</p>}
+          {gap !== undefined && gap !== 0 && result.label === "checked" && <p className="aside">No line on the payslip says why. Small amounts are easy to ignore, so Backtally always shows them.</p>}
+          {result.askFor.length > 0 && <CopyMessage label="Copy questions for payroll" text={["Hello,", "", "Please could you help me understand my pay?", "", ...result.askFor.map((q) => `- ${q}`), "", "Thank you."].join("\n")} />}
+          {!example && result.label === "checked" && <Feedback kind="monthly" name="Monthly pay explained" />}
+        </div>
+      </div>
       <div className="lower">
         {gap !== undefined && gap !== 0 && <Link href="/group" className="main">Did this happen to others?</Link>}
         <Link href={example ? "/check/monthly?from=example" : "/check/monthly"} className="second">{example ? "Change a number and try again" : "Change my numbers"}</Link>

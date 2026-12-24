@@ -30,7 +30,7 @@ export function LiveTotals() {
   const [state, setState] = useState<Totals | "loading" | "failed">("loading");
   useEffect(() => { accuracyTotals().then(setState, () => setState("failed")); }, []);
   if (state === "loading") return <section className="paper"><p role="status">Loading the live counts…</p></section>;
-  if (state === "failed") return <section className="paper"><p role="alert">The live counts can’t be loaded right now. Our own test results are below.</p></section>;
+  if (state === "failed") return <section className="paper"><p role="alert">The live counts can’t be loaded right now. Our own test results are above.</p></section>;
   const { visitors: v, feedback: f } = state;
   const rows: [string, string, number][] = [
     ["Right", "It named the hidden mistake", v.right ?? 0], ["Right to say “I don’t know”", "The amount was made up", v["rightly-unsure"] ?? 0],

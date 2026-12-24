@@ -9,7 +9,8 @@ import { shiftEnd } from "../engine/hourly/pay.ts";
 import { formatMoney } from "../engine/money.ts";
 import { CopyMessage } from "./CopyMessage.tsx";
 import { Feedback } from "./Feedback.tsx";
-import { Logo } from "./Logo.tsx";
+import { Masthead } from "./Masthead.tsx";
+import { Swap } from "./Swap.tsx";
 
 interface Props { input: HourlyInput; result: HourlyResult; example: boolean }
 
@@ -35,43 +36,50 @@ export function Answer({ input, result, example }: Props) {
   else if (result.status === "possible") title = left.length === 1 ? "This might be why" : "These might be why";
   else title = "I can’t explain this one";
 
+  const unsure = result.status === "unexplained";
   return (
-    <main className="page">
-      <div className="top">
-        <Logo />
-        <h1 ref={heading} tabIndex={-1} style={{ outline: "none" }}>{title}</h1>
-        {result.status === "correct" && <p>By your hours and rates, you should get {money(result.correct.total)}. That is what you were paid.</p>}
-        {found && <p className="status">{owed}.</p>}
-        {found && result.status === "several" && <p>Your answer points here, but another mistake gives the same amount. Ask payroll to confirm.</p>}
-        {found && found.versions.length > 1 && <p>It could be any of {found.versions.length} shifts. They give the same amount, so the payslip has to show which one.</p>}
-        {question && <p>{left.length === 2 ? "Both" : "They all"} give exactly {money(input.paid)}, so Backtally won’t pick one for you.</p>}
-        {result.status === "possible" && <p>No single mistake gives {money(input.paid)}. {left.length === 1 ? "This does, but it is" : "These do, but they are"} only a possibility. It could be chance.</p>}
-        {result.status === "unexplained" && <p>{gap > 0 ? `You are short by ${money(gap)}` : `You were paid ${money(-gap)} extra`}, and nothing Backtally knows gives that amount. Here is what to ask.</p>}
-        {found && result.timesUnsure && <p>You weren’t sure of some times. Check those first.</p>}
-      </div>
+    <main className="answer">
+      <header className="hero">
+        <Masthead />
+        <h1 ref={heading} tabIndex={-1} className={title.length > 60 ? "long" : undefined}>{title}</h1>
+        {found && <Swap key={found.kinds.join()} {...bigChange(input, result, found)} />}
+        {result.status === "correct" && <Swap mistake={false} from={{ label: "Your hours and rates give", value: money(result.correct.total) }} to={{ label: "You were paid", value: money(input.paid) }} />}
+        {unsure && <Swap mistake={false} from={{ label: "Pay should be", value: money(result.correct.total) }} to={{ label: "Pay received", value: money(input.paid) }} />}
+        <div className="say">
+          {found && <p className="owed"><span className="marked">{owed}.</span></p>}
+          {result.status === "correct" && <p>Nothing is missing. You were paid exactly what your numbers give.</p>}
+          {found && result.status === "several" && <p>Your answer points here, but another mistake gives the same amount. Ask payroll to confirm.</p>}
+          {found && found.versions.length > 1 && <p>It could be any of {found.versions.length} shifts. They give the same amount, so the payslip has to show which one.</p>}
+          {question && <p>{left.length === 2 ? "Both" : "They all"} give exactly {money(input.paid)}, so Backtally won’t pick one for you.</p>}
+          {result.status === "possible" && <p>No single mistake gives {money(input.paid)}. {left.length === 1 ? "This does, but it is" : "These do, but they are"} only a possibility. It could be chance.</p>}
+          {unsure && <p>{gap > 0 ? `You are short by ${money(gap)}` : `You were paid ${money(-gap)} extra`}, and nothing Backtally knows gives that amount. Here is what to ask.</p>}
+          {found && result.timesUnsure && <p>You weren’t sure of some times. Check those first.</p>}
+        </div>
+        {(question || result.status === "possible") && (
+          <>
+            <ul className="fits-list" aria-label="What fits">{left.slice(0, 5).map((e) => <li key={sayExplanation(e, input) + e.kinds.join()}>{sayExplanation(e, input)}</li>)}</ul>
+            {left.length > 5 && <p>And {left.length - 5} more. That is too many to be useful, so ask payroll for their hours.</p>}
+          </>
+        )}
+      </header>
 
-      {(question || result.status === "possible") && (
-        <section className="paper" aria-label="What fits">
-          <ul className="options">{left.slice(0, 5).map((e) => <li key={sayExplanation(e, input) + e.kinds.join()}>{sayExplanation(e, input)}</li>)}</ul>
-          {left.length > 5 && <p>And {left.length - 5} more. That is too many to be useful, so ask payroll for their hours.</p>}
-        </section>
+      {(found || unsure || result.status === "possible" || !example) && !question && (
+        <div className="columns">
+          {found && <Proof input={input} result={result} found={found} example={example} />}
+          {(unsure || result.status === "possible") && <Gap input={input} result={result} example={example} />}
+          <div className="stack">
+            {result.status !== "correct" && <CopyMessage text={payrollMessage(input, result, best ?? undefined)} label={found ? "Copy message for payroll" : "Copy question for payroll"} />}
+            {!example && result.status === "correct" && <Feedback kind="correct" name="Pay is right" />}
+            {!example && best && <Feedback key={best.kinds.join()} kind={best.kinds.length === 1 ? best.kinds[0]! : "two-mistakes"} name={best.kinds.length === 1 ? MISTAKES[best.kinds[0]!].name : "Two mistakes together"} />}
+          </div>
+        </div>
       )}
-
-      {found && <Proof input={input} result={result} found={found} example={example} />}
-      {result.status === "unexplained" && <Gap input={input} result={result} example={example} />}
-
-      {(found || result.status === "unexplained" || result.status === "possible") && (
-        <CopyMessage text={payrollMessage(input, result, best ?? undefined)} label={found ? "Copy message for payroll" : "Copy question for payroll"} />
-      )}
-
-      {!example && result.status === "correct" && <Feedback kind="correct" name="Pay is right" />}
-      {!example && best && <Feedback key={best.kinds.join()} kind={best.kinds.length === 1 ? best.kinds[0]! : "two-mistakes"} name={best.kinds.length === 1 ? MISTAKES[best.kinds[0]!].name : "Two mistakes together"} />}
 
       <div className="lower">
         {question ? (
           <>
             <h2>{question.question}</h2>
-            <p>Your payslip can help tell them apart.</p>
+            <p className="wide">Your payslip can help tell them apart.</p>
             <button type="button" className="main" onClick={() => setAnswers([...answers, { kind: question.kind, yes: true }])}>Yes</button>
             <button type="button" className="second" onClick={() => setAnswers([...answers, { kind: question.kind, yes: false }])}>No</button>
           </>
@@ -89,6 +97,27 @@ export function Answer({ input, result, example }: Props) {
   );
 }
 
+/** The one pair of numbers that shows the mistake best. Every value comes from the person's own shifts and rules. */
+export function bigChange(input: HourlyInput, result: HourlyResult, found: Explanation) {
+  const money = (m: number) => formatMoney(m, input.rules.currency);
+  const [kind] = found.kinds;
+  if (found.kinds.length === 1 && !found.timeChange) {
+    if (kind === "minutes-as-decimals") {
+      const ids = found.versions[0]!.shiftIds;
+      const worked = input.shifts.filter((s) => ids.length === 0 || ids.includes(s.id)).map((s) => shiftEnd(s) - s.start - s.breakMinutes).find((m) => m % 60 !== 0);
+      if (worked) {
+        const hours = Math.floor(worked / 60), minutes = String(worked % 60).padStart(2, "0");
+        return { from: { label: "Hours and minutes you worked", value: `${hours}:${minutes}` }, to: { label: "What payroll typed", value: `${hours}.${minutes}` } };
+      }
+    }
+    if (kind === "old-rate" && input.rules.previousRate) return { from: { label: "Your pay per hour", value: money(input.rules.rate) }, to: { label: "The old rate they used", value: money(input.rules.previousRate) } };
+    if (kind === "missing-shift") return { from: { label: "Shifts you worked", value: String(input.shifts.length) }, to: { label: "Shifts you were paid for", value: String(input.shifts.length - 1) } };
+  }
+  const line = proofRows(result.correct, found.lines).filter((r) => r.should !== r.paid).sort((a, b) => Math.abs(b.should - b.paid) - Math.abs(a.should - a.paid))[0];
+  if (!line) return { from: { label: "Pay should be", value: money(result.correct.total) }, to: { label: "Pay received", value: money(input.paid) } };
+  return { from: { label: `${line.name} should be`, value: money(line.should) }, to: { label: "With this mistake", value: money(line.paid) } };
+}
+
 function Gap({ input, result, example }: Props) {
   const money = (m: number) => formatMoney(m, input.rules.currency);
   return (
@@ -97,8 +126,8 @@ function Gap({ input, result, example }: Props) {
       <dl className="rows">
         <div><dt>Pay should be</dt><dd>{money(result.correct.total)}</dd></div>
         <div><dt>Pay received</dt><dd>{money(input.paid)}</dd></div>
-        <div><dt>Explained</dt><dd>{money(0)}</dd></div>
-        <div className="sum"><dt>Not explained</dt><dd style={{ color: "var(--red)" }}>{money(Math.abs(result.shortfall))}</dd></div>
+        {result.status === "unexplained" && <div><dt>Explained</dt><dd>{money(0)}</dd></div>}
+        <div className="sum"><dt>{result.status === "unexplained" ? "Not explained" : "The gap"}</dt><dd style={{ color: "var(--red)" }}>{money(Math.abs(result.shortfall))}</dd></div>
       </dl>
     </section>
   );

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { LiveLine } from "./LiveTotals.tsx";
 import { Logo } from "./Logo.tsx";
+import { Person } from "./Person.tsx";
 import "./story.css";
 
 interface Props {
@@ -213,27 +214,10 @@ function Street() {
       <text x="800" y="466" textAnchor="middle" className="sign">CORNER SHOP</text>
       <rect className="pane" x="624" y="560" width="226" height="150" stroke="var(--ink)" strokeWidth="6" />
       <g stroke="var(--ink)" strokeWidth="5"><path d="M640 606H834" /><g fill="var(--red)"><rect x="652" y="582" width="20" height="24" /><rect x="764" y="578" width="24" height="28" /></g><g fill="var(--mark)"><rect x="684" y="576" width="24" height="30" /><rect x="800" y="584" width="20" height="22" /></g></g>
-      <svg x="627" y="563" width="220" height="144" viewBox="627 563 220 144"><g className="inside"><Sam /></g></svg>
+      <svg x="627" y="563" width="220" height="144" viewBox="627 563 220 144"><g className="inside"><Person /></g></svg>
       <rect className="pane" x="880" y="556" width="96" height="224" stroke="var(--ink)" strokeWidth="6" /><circle cx="894" cy="676" r="5" fill="var(--ink)" />
       <g stroke="var(--ink)" strokeWidth="6" strokeLinejoin="round">{Array.from({ length: 8 }, (_, i) => <path key={i} d={`M${588 + i * 53} 492h53v34a26.5 22 0 0 1-53 0z`} fill={i % 2 ? "var(--paper)" : "var(--red)"} />)}</g>
-      <g className="outside"><Sam /></g>
+      <g className="outside"><Person /></g>
     </svg>
-  );
-}
-
-/** Drawn with the feet at 0,0 and facing right. */
-function Sam() {
-  return (
-    <g strokeLinecap="round" strokeLinejoin="round">
-      <g className="leg back"><path d="M0-82V-8h12" stroke="#0e1640" strokeWidth="21" fill="none" /></g>
-      <rect x="-47" y="-146" width="36" height="58" rx="10" fill="var(--mark)" stroke="var(--ink)" strokeWidth="5" />
-      <g className="leg"><path d="M0-82V-8h12" stroke="#2b3888" strokeWidth="21" fill="none" /></g>
-      <rect x="-28" y="-154" width="56" height="84" rx="22" fill="var(--red)" stroke="var(--ink)" strokeWidth="5" />
-      <path d="M-20-148 18-92" stroke="var(--mark)" strokeWidth="6" />
-      <g className="arm"><path d="M0-134 8-96" stroke="var(--ink)" strokeWidth="23" /><path d="M0-134 8-96" stroke="var(--red)" strokeWidth="14" /><circle cx="10" cy="-88" r="8" fill="#7d4b2c" /></g>
-      <circle cx="4" cy="-180" r="25" fill="#7d4b2c" stroke="var(--ink)" strokeWidth="5" />
-      <path d="M-22-184a26 26 0 0 1 52-4h18" fill="var(--ink)" stroke="var(--ink)" strokeWidth="5" />
-      <circle cx="17" cy="-176" r="3.2" fill="var(--ink)" /><path d="M12-165q6 3 10-1" stroke="var(--ink)" strokeWidth="3.5" fill="none" />
-    </g>
   );
 }

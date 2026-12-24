@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { backend } from "./backend.ts";
-import { Logo } from "./Logo.tsx";
+import { Masthead } from "./Masthead.tsx";
 
 type Mode = "create" | "sign-in" | "forgot" | "reset" | "check-email";
 const TITLE: Record<Mode, string> = { create: "Create an account", "sign-in": "Sign in", forgot: "Forgot your password?", reset: "Choose a new password", "check-email": "Check your email" };
@@ -62,8 +62,8 @@ export function Account({ onDone }: { onDone: () => void }) {
 
   return (
     <main className="page">
+      <Masthead />
       <div className="top">
-        <Logo />
         <h1 ref={heading} tabIndex={-1}>{TITLE[mode]}</h1>
         {mode === "create" && <p>You only need this for a real coworker group. Checking your pay never needs an account.</p>}
         {mode === "check-email" && <p>We sent a link to {email}. Open it, then come back and sign in. If nothing arrives, look in your spam folder.</p>}

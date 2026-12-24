@@ -3,7 +3,8 @@ import { exampleA, exampleB, exampleC } from "../src/engine/examples.ts";
 import { findMistake } from "../src/engine/hourly/find.ts";
 import { payrollMessage } from "../src/engine/hourly/message.ts";
 import { blankMonthly, readMonthly, toMonthlyDraft } from "../src/ui/monthlyForm.ts";
-import { blankDraft, newShift, readDraft, toDraft } from "../src/ui/form.ts";
+import { bigChange } from "../src/ui/Answer.tsx";
+import { blankDraft, newShift, QUESTIONS, questionProblems, readDraft, toDraft } from "../src/ui/form.ts";
 
 test("the example survives a trip through the form unchanged", () => {
   expect(readDraft(toDraft(exampleB))).toEqual({ input: exampleB });
@@ -36,4 +37,17 @@ test("an unknown new amount is passed on as unknown, never as zero", () => {
 });
 test("an empty monthly form says what is missing", () => {
   expect(readMonthly(blankMonthly())).toMatchObject({ problems: [expect.stringContaining("last month’s payslip"), expect.stringContaining("this month’s payslip")] });
+});
+
+test("each question is judged on its own answers only", () => {
+  const blank = blankDraft(), full = toDraft(exampleB);
+  expect(questionProblems(blank, "rate")).toEqual(["Enter your pay per hour, such as 18.40."]);
+  expect(questionProblems(blank, "extras")).toEqual([]);
+  expect(questionProblems(blank, "shifts")).toEqual(["Choose a date for shift 1.", "Enter the start and end times for shift 1."]);
+  expect(questionProblems(blank, "paid")).toEqual(["Enter the pay you received, such as 1396.30."]);
+  for (const q of QUESTIONS) expect(questionProblems(full, q)).toEqual([]);
+});
+test("the big numbers on the answer come from the person's own payslip", () => {
+  const r = findMistake(exampleB);
+  expect(bigChange(exampleB, r, r.explanations[0]!)).toMatchObject({ from: { value: "7:45" }, to: { value: "7.45" } });
 });

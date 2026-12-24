@@ -1,3 +1,4 @@
+import { exampleB } from "../engine/examples.ts";
 import { validate } from "../engine/hourly/find.ts";
 import type { HourlyInput, Shift, Sureness } from "../engine/hourly/types.ts";
 import { parseMoney, type Currency } from "../engine/money.ts";
@@ -48,6 +49,23 @@ export function toDraft({ rules, shifts, paid }: HourlyInput): Draft {
       rotaStart: s.scheduled ? toClock(s.scheduled.start) : "", rotaEnd: s.scheduled ? toClock(s.scheduled.end) : "", holiday: s.isHoliday ?? false,
     })),
   };
+}
+
+/** The questions, in order, and the answers each one collects. */
+const ANSWERS = {
+  rate: ["currency", "rate"],
+  extras: ["previousRate", "weekStartsOn", "overtimeAfter", "overtimePercent", "overtimeExtras", "eveningExtra", "eveningStart", "eveningEnd", "weekendExtra", "holidayPercent"],
+  shifts: ["shifts"],
+  paid: ["paid"],
+} as const satisfies Record<string, readonly (keyof Draft)[]>;
+export type Question = keyof typeof ANSWERS;
+export const QUESTIONS = Object.keys(ANSWERS) as Question[];
+
+/** What to fix on one question. The others are swapped for a finished example, so only this one is judged. */
+export function questionProblems(draft: Draft, question: Question): string[] {
+  const mine = Object.fromEntries(ANSWERS[question].map((key) => [key, draft[key]]));
+  const read = readDraft({ ...toDraft(exampleB), ...mine });
+  return "problems" in read ? read.problems : [];
 }
 
 /** Turns the form into engine input, or says in plain words what to fix. */

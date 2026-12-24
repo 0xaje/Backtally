@@ -6,7 +6,6 @@
 
 /* Opening */
 .opening { min-height: 100svh; padding: 26px 24px 36px; display: flex; flex-direction: column; gap: 24px; }
-.masthead nav { display: none; }
 .opening h1 { font-size: min(17.4vw, 11.5svh); line-height: .88; letter-spacing: -.045em; max-width: 5.6em; }
 .slip { position: relative; width: min(100%, 460px); margin: 6px auto 58px; transform: rotate(-2.5deg); }
 .sheet { background: var(--paper); border-top: 2px dashed var(--tear); padding: 14px 20px 4px; font-variant-numeric: tabular-nums; font-size: 17px; }
@@ -118,7 +117,7 @@
 @keyframes write { from { stroke-dashoffset: 110; } }
 .finish footer { display: grid; gap: 10px; }
 .finish footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.finish footer a, .masthead nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 4px; }
+.finish footer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 4px; }
 
 .skip { position: fixed; right: 16px; bottom: 16px; z-index: 5; display: none; align-items: center; min-height: 44px; padding: 0 18px; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; font-weight: 700; font-size: 16px; text-decoration: none; }
 .in-story .skip { display: flex; }
@@ -138,8 +137,7 @@
 @media (max-height: 600px) { .moving .clue p { display: none; } }
 @media (min-width: 900px) {
   .opening { padding: 32px 6vw 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 4vw; }
-  .masthead { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
-  .masthead nav { display: flex; gap: 28px; }
+  .opening .masthead { grid-column: 1 / -1; }
   .opening h1 { font-size: min(10vw, 21svh); align-self: end; }
   .slip { grid-column: 2; grid-row: 2 / span 2; align-self: center; justify-self: end; width: min(100%, 520px); margin: 0 0 80px; transform: rotate(4deg); }
   .sheet { font-size: clamp(18px, 1.5vw, 22px); padding: 24px 32px 14px; }

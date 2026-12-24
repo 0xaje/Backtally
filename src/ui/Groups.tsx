@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Account } from "./Account.tsx";
 import { backend, createGroup, deleteAccount, groupPattern, joinGroup, leaveGroup, myGroups, PROBLEMS, setReport, type GroupView, type ProblemKind } from "./backend.ts";
-import { Logo } from "./Logo.tsx";
+import { Masthead } from "./Masthead.tsx";
 import { Notice } from "./Notice.tsx";
 
 /** Kept while someone makes an account, because the email link opens a new tab. */
@@ -62,8 +62,8 @@ export function Groups() {
 
   return (
     <main className="page">
+      <Masthead />
       <div className="top">
-        <Logo />
         <h1>Your groups</h1>
         <p>{state.groups.length ? "Tick what happened to your pay. The group sees a pattern only when five or more people report the same thing." : "You’re not in a group yet. Start one and invite coworkers, or join with a code."}</p>
       </div>

@@ -1,79 +1,89 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { exampleA } from "../engine/examples.ts";
+import { formatMoney, parseMoney } from "../engine/money.ts";
 import type { SlipLine } from "../engine/monthly/compare.ts";
 import { monthlyStore } from "./engine.ts";
-import { Logo } from "./Logo.tsx";
 import { blankMonthly, newLine, readMonthly, toMonthlyDraft, type Have, type LineDraft, type MonthlyDraft, type Said } from "./monthlyForm.ts";
-import { PayKind } from "./PayKind.tsx";
+import { PayKind, useQuestions, Wizard } from "./Wizard.tsx";
+
+const ALL = ["have", "lines", "totals"] as const;
+const HAVE: [Have, string, string][] = [["both", "Both payslips", "The best check"], ["last", "Only last month’s payslip", "Gives an estimate"], ["bank", "Only bank amounts", "Shows how much, never why"]];
 
 export function MonthlyForm() {
   const router = useRouter();
   const [draft, setDraft] = useState<MonthlyDraft>(blankMonthly);
   const [example, setExample] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
+  const { at, name, go, heading } = useQuestions(ALL);
   const nextId = useRef(1000);
-  const problemBox = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fromExample = new URLSearchParams(window.location.search).get("from") === "example";
     const saved = fromExample ? exampleA : monthlyStore.load();
-    if (saved) setDraft(toMonthlyDraft(saved));
     setExample(fromExample);
-  }, []);
-  useEffect(() => { if (problems.length) problemBox.current?.focus(); }, [problems]);
+    if (!saved) { if (window.location.hash) go("have", "replace"); return; }
+    setDraft(toMonthlyDraft(saved));
+    go(saved.last ? "lines" : "totals", "replace");
+  }, [go]);
+  useEffect(() => setProblems([]), [at]);
 
+  const { have } = draft;
+  const asked = ALL.filter((q) => q !== "lines" || have !== "bank");
+  const place = asked.indexOf(name);
   const set = (change: Partial<MonthlyDraft>) => setDraft((d) => ({ ...d, ...change }));
   const setLine = (id: string, change: Partial<LineDraft>) => setDraft((d) => ({ ...d, lines: d.lines.map((l) => (l.id === id ? { ...l, ...change } : l)) }));
   const amount = (key: "totalLast" | "totalNow" | "bankLast" | "bankNow", label: string) => (
     <label>{label}<input inputMode="decimal" autoComplete="off" value={draft[key]} onChange={(e) => set({ [key]: e.target.value })} /></label>
   );
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const read = readMonthly(draft);
+  const next = () => {
+    if (name === "have") { go(asked[1]!); return; }
+    // The lines are judged alone, with the last question filled in for now.
+    const read = readMonthly(name === "lines" ? { ...draft, totalLast: "", totalNow: "", bankNow: "1" } : draft);
     if ("problems" in read) { setProblems(read.problems); return; }
+    if (name === "lines") { go("totals"); return; }
     if (!monthlyStore.save(read.input)) { setProblems(["Your browser is blocking storage for this page. Allow it, or leave private mode, and try again."]); return; }
     router.push("/month");
   };
+  const clear = () => { monthlyStore.clear(); setDraft(blankMonthly()); setExample(false); setProblems([]); window.history.replaceState(null, "", "/check/monthly"); go("have"); };
 
-  const { have } = draft;
+  const money = (text: string) => { const m = parseMoney(text); return m === null ? "" : formatMoney(m, draft.currency); };
+  const filled = draft.lines.filter((l) => l.last.trim() || l.now.trim()).length;
+  const slip = [
+    { label: "You have", value: HAVE.find(([id]) => id === have)![1], go: () => go("have") },
+    ...(have === "bank" ? [] : [{ label: "Payslip lines", value: filled ? String(filled) : "", go: () => go("lines") }]),
+    { label: "Reached your bank", value: money(draft.bankNow), go: () => go("totals") },
+  ];
+  const SAY = {
+    have: ["What do you have in front of you?", "Backtally compares last month with this month."],
+    lines: ["What’s on the payslip?", have === "last" ? "You’ll get an estimate, not a firm answer. Tell us which lines you know have changed." : "Copy each line for both months. Leave a month empty if the line wasn’t on that payslip."],
+    totals: [have === "bank" ? "How much reached your bank?" : "What did it come to?", have === "bank" ? "Bank amounts alone can show how much your pay changed, but never why. For that you need a payslip." : "The take-home pay printed on the payslip, and what really arrived."],
+  } as const;
+
   return (
-    <main className="page">
-      <div className="top">
-        <Logo />
-        <h1>Check my own pay</h1>
-        <p>{example ? "These are example numbers. Change any of them and see what happens." : "Your numbers stay in this browser tab and are gone when you close it."}</p>
-        <PayKind now="monthly" />
-      </div>
-      {problems.length > 0 && (
-        <div className="problems" role="alert" tabIndex={-1} ref={problemBox}>
-          <strong>Please fix {problems.length === 1 ? "this" : "these"}:</strong>
-          <ul>{problems.map((p) => <li key={p}>{p}</li>)}</ul>
-        </div>
-      )}
-      <form onSubmit={submit} noValidate>
-        <div className="paper">
-          {example && <strong className="small">Example</strong>}
-          <label>What do you have?
-            <select value={have} onChange={(e) => set({ have: e.target.value as Have })}>
-              <option value="both">Both payslips</option><option value="last">Only last month’s payslip</option><option value="bank">Only bank amounts</option>
-            </select>
-          </label>
+    <Wizard at={place} of={asked.length} title={SAY[name][0]} text={<p>{SAY[name][1]}</p>} heading={heading} example={example} problems={problems} slip={name === "lines" ? null : slip}
+      next={name === "totals" ? "Explain my pay" : "Next"} onNext={next} onBack={place > 0 ? () => go(asked[place - 1]!) : undefined} onClear={clear}>
+      {name === "have" && (
+        <>
+          <fieldset className="picks">
+            <legend className="hidden">What do you have?</legend>
+            {HAVE.map(([id, label, why]) => <label key={id}><input type="radio" name="have" checked={have === id} onChange={() => set({ have: id })} /><span><b>{label}</b>{why}</span></label>)}
+          </fieldset>
           <label>Currency
             <select value={draft.currency} onChange={(e) => set({ currency: e.target.value as MonthlyDraft["currency"] })}><option value="NGN">₦ naira</option><option value="USD">$ dollars</option><option value="GBP">£ pounds</option></select>
           </label>
-          {have === "bank" && <p>Bank amounts alone can show how much your pay changed, but never why. For that you need a payslip.</p>}
-          {have === "last" && <p>You’ll get an estimate, not a firm answer. Tell us which lines you know have changed.</p>}
-          {have !== "bank" && (
-            <>
-              <h2>Payslip lines</h2>
-              <div>
+          <PayKind now="monthly" />
+        </>
+      )}
+      {name === "lines" && (
+        <>
+          <div className="paper line-list">
                 {draft.lines.map((l, i) => (
                   <fieldset key={l.id}>
                     <legend className="hidden">Line {i + 1}</legend>
-                    <div className="pair">
+                    <div className="pair one-line">
                       <label>Name<input value={l.name} autoComplete="off" onChange={(e) => setLine(l.id, { name: e.target.value })} /></label>
                       <label>Type
                         <select value={l.kind} onChange={(e) => setLine(l.id, { kind: e.target.value as SlipLine["kind"] })}>
@@ -95,25 +105,18 @@ export function MonthlyForm() {
                     {draft.lines.length > 1 && <button type="button" className="plain" onClick={() => set({ lines: draft.lines.filter((x) => x.id !== l.id) })}>Remove {l.name || `line ${i + 1}`}</button>}
                   </fieldset>
                 ))}
-              </div>
-              <button type="button" className="second" onClick={() => set({ lines: [...draft.lines, newLine(`n${nextId.current++}`)] })}>Add a line</button>
-              <p className="small">Leave a month empty if the line wasn’t on that payslip. “Printed only” is for lines not counted in your total, such as your employer’s share of a pension.</p>
-              <div className="pair">
-                {amount("totalLast", "Take-home printed last month")}
-                {have === "both" && amount("totalNow", "Take-home printed this month")}
-              </div>
-            </>
-          )}
-          <div className={have === "bank" ? "pair" : undefined}>
-            {have === "bank" && amount("bankLast", "Reached your bank last month")}
-            {amount("bankNow", "Reached your bank this month")}
           </div>
-        </div>
-        <div className="actions">
-          <button type="submit" className="main">Explain my pay</button>
-          <button type="button" className="plain" onClick={() => { monthlyStore.clear(); setDraft(blankMonthly()); setExample(false); setProblems([]); }}>Clear everything</button>
-        </div>
-      </form>
-    </main>
+          <button type="button" className="second" onClick={() => set({ lines: [...draft.lines, newLine(`n${nextId.current++}`)] })}>Add a line</button>
+          <p className="small">“Printed only” is for lines not counted in your total, such as your employer’s share of a pension.</p>
+        </>
+      )}
+      {name === "totals" && (
+        <>
+          {have !== "bank" && <div className="pair">{amount("totalLast", "Take-home printed last month")}{have === "both" && amount("totalNow", "Take-home printed this month")}</div>}
+          {have === "bank" && amount("bankLast", "Reached your bank last month")}
+          <div className="giant">{amount("bankNow", "Reached your bank this month")}</div>
+        </>
+      )}
+    </Wizard>
   );
 }
