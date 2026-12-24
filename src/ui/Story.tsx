@@ -9,6 +9,9 @@ import "./story.css";
 
 interface Props {
   shifts: number; rate: string; should: string; paid: string; versions: number;
+  /** The engine's own words for the example's mistake. */
+  answer: string;
+  tested: { total: number; right: number; unsure: number; wrong: number };
   /** Money lost after 0, 1, 2… shifts. */
   lost: string[];
   suspects: { name: string; amount: string; fits: boolean }[];
@@ -28,7 +31,7 @@ function clock(minutes: number) {
  * Each scene gets --p, from 0 to 1, as it passes. The CSS turns that into movement. Without scripts,
  * or with animations turned off, --p stays at its end value, so every scene is a finished picture.
  */
-export function Story({ shifts, rate, should, paid, versions, lost, suspects, monthly }: Props) {
+export function Story({ shifts, rate, should, paid, versions, lost, suspects, monthly, answer, tested }: Props) {
   const root = useRef<HTMLElement>(null);
   const missing = lost.at(-1)!;
 
@@ -93,8 +96,9 @@ export function Story({ shifts, rate, should, paid, versions, lost, suspects, mo
         <div className="pitch">
           <h1>Pay looks wrong? Find the mistake behind it.</h1>
           <p>Enter your hours and what you were paid. Backtally works backwards to the payroll mistake, then gives you the words to ask for your money.</p>
-          <div className="start"><Link href="/check" className="main">I’m paid by the hour</Link><Link href="/check/monthly" className="main">I’m paid by the month</Link></div>
+          <div className="start"><Link href="/check" className="main"><span>I’m paid by the hour<small>Four short questions</small></span></Link><Link href="/check/monthly" className="main"><span>I’m paid by the month<small>Two or three questions</small></span></Link></div>
           <p className="promise">No email. No name. Your pay stays on your device.</p>
+          <p className="tested">Our test, {tested.total} invented payslips: {tested.right} right, {tested.unsure} unsure, {tested.wrong} wrong. <Link href="/accuracy">See the test</Link></p>
         </div>
         <div className="clipping">
         <div className="slip" role="img" aria-label={`Example payslip: ${shifts} shifts at ${rate} an hour. Pay should be ${should}. Pay received ${paid}. Missing ${missing}.`}>
@@ -107,7 +111,8 @@ export function Story({ shifts, rate, should, paid, versions, lost, suspects, mo
           </div>
           <strong className="scrap">{missing}</strong>
         </div>
-          <button type="button" className="second" onClick={follow}>Where did the {missing} go?</button>
+          <p className="solved"><b>Backtally’s answer</b><span className="marked">{answer}.</span></p>
+          <button type="button" className="second" onClick={follow}>See how it happened</button>
         </div>
       </header>
 
