@@ -17,8 +17,8 @@ npm run dev
 
 “Try to fool it” needs the database. With Docker running and the AWS CLI signed in, use `aws amplifygen3 local run` instead of `npm run dev`. It starts the database and the app together.
 
-Other commands: `npm test`, `npm run test:backend` (with the local database running), `npm run typecheck`, `npm run build`.
+Other commands: `npm test`, `npm run test:backend` and `npm run test:groups` (both with the local database running), `npm run typecheck`, `npm run build`.
 
 ## Not real yet
 
-This is work in progress. Coworker groups, accounts and the accuracy page are not built yet. See [PROGRESS.md](PROGRESS.md) for test results.
+This is work in progress. No outside testers have used it yet, and it has not been compared with other tools or chatbots. See [PROGRESS.md](PROGRESS.md) for test results.
