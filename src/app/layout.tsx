@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 const body = Atkinson_Hyperlegible_Next({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-body" });
-const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-display" });
+const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--font-display" });
 
 export const metadata: Metadata = {
   title: { default: "Backtally: your pay is wrong. Here’s exactly why.", template: "%s · Backtally" },
