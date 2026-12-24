@@ -11,9 +11,11 @@
   },
   "backend": {
     "auth": {
-      "appName": "backtally",
+      "appName": "Backtally",
       "emailAndPassword": {
-        "enabled": true
+        "enabled": true,
+        "requireEmailVerification": true,
+        "minPasswordLength": 10
       }
     }
   }

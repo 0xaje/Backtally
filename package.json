@@ -14,7 +14,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "score": "node test/hidden/score.ts",
-    "test:backend": "node test/backend/challenge.ts"
+    "test:backend": "node test/backend/challenge.ts",
+    "test:groups": "node test/backend/groups.ts"
   },
   "devDependencies": {
     "@aws-amplifygen3/adapter-nextjs": "^1.1.1",
