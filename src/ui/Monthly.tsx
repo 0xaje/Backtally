@@ -36,7 +36,8 @@ export function Monthly() {
   const money = (m: number) => formatMoney(m, input.currency);
   const gap = result.notExplained;
   const parts = describeChanges(result.changes, input.currency);
-  const title = result.label === "not-enough" ? "A payslip is needed to say why" : parts.length > 0 && parts.length <= 3 ? parts.join(" ") : parts.length ? `${parts.length} things changed` : "No line changed";
+  const unknown = result.unknownLines.length > 0;
+  const title = result.label === "not-enough" ? "A payslip is needed to say why" : parts.length > 0 && parts.length <= 3 ? parts.join(" ") : parts.length ? `${parts.length} things changed` : unknown ? "One piece is missing" : "No line changed";
   const change = result.totalChange;
 
   return (
@@ -46,7 +47,7 @@ export function Monthly() {
         <h1 style={title.length > 45 ? { fontSize: 36 } : undefined}>{title}</h1>
         <span className="label">{example ? "Example. " : ""}{LABEL[result.label]}</span>
         {result.label === "not-enough" && <p>{change === undefined ? "" : change === 0 ? "Your pay did not change. " : `Your pay went ${change > 0 ? "up" : "down"} by ${money(Math.abs(change))}. `}Many different changes could give that number, so Backtally won’t guess.</p>}
-        {result.unknownLines.length > 0 && <p>{result.unknownLines.join(" and ")} changed by an amount you don’t know. Without the payslip, nobody can work that out from the bank amount.</p>}
+        {unknown && <p>{result.unknownLines.join(" and ")} changed by an amount you don’t know. Without the payslip, nobody can work that out from the bank amount.</p>}
       </div>
       {result.label !== "not-enough" && (
         <section className="paper" aria-label="The proof">
@@ -59,10 +60,10 @@ export function Monthly() {
           )}
           <dl className="rows">
             <div><dt>Take-home last month</dt><dd>{money(result.lastCheck!.sum)}</dd></div>
-            <div><dt>{result.label === "estimate" ? "Estimate for this month" : "Should be this month"}</dt><dd>{money(result.expected!)}</dd></div>
+            <div><dt>{unknown ? "This month without that change" : result.label === "estimate" ? "Estimate for this month" : "Should be this month"}</dt><dd>{money(result.expected!)}</dd></div>
             {input.bankNow !== undefined && <div><dt>Reached the bank</dt><dd>{money(input.bankNow)}</dd></div>}
           </dl>
-          {gap !== undefined && <div className="between"><strong>{gap > 0 ? "Extra, not explained" : "Not explained"}</strong><span className="big-money" style={gap === 0 ? { color: "inherit" } : { fontSize: 48 }}>{money(Math.abs(gap))}</span></div>}
+          {gap !== undefined && <div className="between"><strong>{unknown ? "Still unknown" : gap > 0 ? "Extra, not explained" : "Not explained"}</strong><span className="big-money" style={gap === 0 ? { color: "inherit" } : { fontSize: 48 }}>{money(Math.abs(gap))}</span></div>}
           <SlipNotes when="last month’s" check={result.lastCheck} money={money} />
           <SlipNotes when="this month’s" check={result.currentCheck} money={money} />
         </section>
