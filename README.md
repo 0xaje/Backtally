@@ -6,6 +6,14 @@ Example: ten shifts of 7 hours 45 minutes should pay $1,451.50, but the payslip 
 
 Your pay is worked out on your device and never sent anywhere. “Try to fool it” uses made-up payslips from the database, never yours.
 
+## For judges
+
+| What | Where |
+| --- | --- |
+| Try the app, no sign-in | https://preview-qvip--backtally.amplify.app |
+| Proof that the AWS Amplify skill was installed and used | [docs/amplify-skill-proof.md](docs/amplify-skill-proof.md) |
+| Locked test payslips and results | [test/hidden](test/hidden) |
+
 ## Run it
 
 Needs Node.js 24.
