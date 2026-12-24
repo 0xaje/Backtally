@@ -13,9 +13,11 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "score": "node test/hidden/score.ts"
+    "score": "node test/hidden/score.ts",
+    "test:backend": "node test/backend/challenge.ts"
   },
   "devDependencies": {
+    "@aws-amplifygen3/adapter-nextjs": "^1.1.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -23,6 +25,10 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-amplifygen3/db-js": "^1.0.0",
+    "@aws-amplifygen3/postgrest-js": "^1.0.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
