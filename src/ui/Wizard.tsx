@@ -45,6 +45,7 @@ export function Wizard({ at, of, title, text, heading, example, problems, childr
         </div>
         <h1 ref={heading} tabIndex={-1}>{title}</h1>
         <div className="helper">{text}</div>
+        <p className="private"><svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M4.5 9V6a4.5 4.5 0 0 1 9 0v3" /><rect x="2" y="9" width="14" height="11" rx="2" fill="currentColor" /></svg>Your numbers stay in this browser tab and are gone when you close it.</p>
         {problems.length > 0 && (
           <div className="problems" role="alert" tabIndex={-1} ref={box}>
             <strong>Please fix {problems.length === 1 ? "this" : "these"}:</strong>
@@ -63,7 +64,6 @@ export function Wizard({ at, of, title, text, heading, example, problems, childr
           <div className="paper filling">
             <strong>{example ? "Example payslip" : "Your payslip so far"}</strong>
             <dl>{slip.map((r) => <div key={r.label} className={r.value ? "" : "blank"}><dt>{r.label}</dt><dd>{r.value || "Not yet"}</dd><button type="button" onClick={r.go}>Change<span className="hidden"> {r.label.toLowerCase()}</span></button></div>)}</dl>
-            <p className="small">Your numbers stay in this browser tab and are gone when you close it.</p>
           </div>
         </aside>
       )}

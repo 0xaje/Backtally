@@ -52,8 +52,15 @@ export function Monthly() {
         {before !== undefined && after !== undefined && <Swap mistake={false} from={{ label: "Take-home last month", value: money(before) }} to={{ label: input.bankNow === undefined ? "Should be this month" : "Reached the bank this month", value: money(after) }} />}
         {result.label === "not-enough" && <p>{change === undefined ? "" : change === 0 ? "Your pay did not change. " : `Your pay went ${change > 0 ? "up" : "down"} by ${money(Math.abs(change))}. `}Many different changes could give that number, so Backtally won’t guess.</p>}
         {unknown && <p>{result.unknownLines.join(" and ")} changed by an amount you don’t know. Without the payslip, nobody can work that out from the bank amount.</p>}
+        {result.askFor.length > 0 && <a href="#message" className="main">Get the words to ask payroll</a>}
       </header>
       <div className="columns">
+        <div className="stack">
+          {gap === 0 && result.label === "estimate" && <p className="aside">The numbers match, but a match is not proof. Check it against the payslip.</p>}
+          {gap !== undefined && gap !== 0 && result.label === "checked" && <p className="aside">No line on the payslip says why. Small amounts are easy to ignore, so Backtally always shows them.</p>}
+          {result.askFor.length > 0 && <CopyMessage label="Copy questions for payroll" text={["Hello,", "", "Please could you help me understand my pay?", "", ...result.askFor.map((q) => `- ${q}`), "", "Thank you."].join("\n")} />}
+          {!example && result.label === "checked" && <Feedback kind="monthly" name="Monthly pay explained" />}
+        </div>
         {result.label !== "not-enough" && (
         <section className="paper" aria-label="The proof">
             {result.changes.length > 0 && (
@@ -73,12 +80,6 @@ export function Monthly() {
             <SlipNotes when="this month’s" check={result.currentCheck} money={money} />
           </section>
         )}
-        <div className="stack">
-          {gap === 0 && result.label === "estimate" && <p className="aside">The numbers match, but a match is not proof. Check it against the payslip.</p>}
-          {gap !== undefined && gap !== 0 && result.label === "checked" && <p className="aside">No line on the payslip says why. Small amounts are easy to ignore, so Backtally always shows them.</p>}
-          {result.askFor.length > 0 && <CopyMessage label="Copy questions for payroll" text={["Hello,", "", "Please could you help me understand my pay?", "", ...result.askFor.map((q) => `- ${q}`), "", "Thank you."].join("\n")} />}
-          {!example && result.label === "checked" && <Feedback kind="monthly" name="Monthly pay explained" />}
-        </div>
       </div>
       <div className="lower">
         {gap !== undefined && gap !== 0 && <Link href="/group" className="main">Did this happen to others?</Link>}

@@ -6,8 +6,13 @@
 
 /* Opening */
 .opening { min-height: 100svh; padding: 26px 24px 36px; display: flex; flex-direction: column; gap: 24px; }
-.opening h1 { font-size: min(17.4vw, 11.5svh); line-height: .88; letter-spacing: -.045em; max-width: 5.6em; }
-.slip { position: relative; width: min(100%, 460px); margin: 6px auto 58px; transform: rotate(-2.5deg); }
+.opening h1 { font-size: clamp(42px, 12.6vw, 76px); line-height: .92; letter-spacing: -.042em; }
+.pitch { display: flex; flex-direction: column; gap: 20px; }
+.pitch p { font-size: clamp(18px, 1.55vw, 24px); max-width: 32em; }
+.pitch .promise { font-weight: 600; font-size: clamp(16px, 1.3vw, 20px); }
+.clipping { display: flex; flex-direction: column; margin-top: 16px; }
+.clipping .second { position: relative; }
+.slip { position: relative; width: min(100%, 460px); margin: 6px auto 88px; transform: rotate(-2.5deg); }
 .sheet { background: var(--paper); border-top: 2px dashed var(--tear); padding: 14px 20px 4px; font-variant-numeric: tabular-nums; font-size: 17px; }
 .sheet p { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .sheet .torn { border: 0; align-items: center; height: 82px; font-size: 20px; }
@@ -15,13 +20,12 @@
 .torn i { background: var(--panel); }
 .scrap { position: absolute; right: 20px; bottom: 12px; display: grid; place-items: center; background: var(--paper); color: var(--red); font: 800 46px/1 var(--font-display), sans-serif; letter-spacing: -.03em; transform: translate(-54px, 74px) rotate(11deg); animation: tear 1.5s .5s cubic-bezier(.5, 0, .3, 1) backwards; }
 @keyframes tear { 0%, 25% { transform: none; } 35% { transform: rotate(-4deg); } 82% { transform: translate(-60px, 86px) rotate(15deg); } }
-.start { margin-top: auto; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 560px; }
-.start .plain { min-height: 44px; }
+.start { display: flex; flex-direction: column; gap: 10px; }
 
 /* Scenes: the stage stays put while the scene scrolls past. */
 .scene { --p: 1; position: relative; }
 .stage { position: relative; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; }
-.moving .scene { height: 320svh; }
+.moving .scene { height: 205svh; }
 .moving .stage { position: sticky; top: 0; height: 100svh; }
 .late { font-size: clamp(19px, 1.9vw, 28px); opacity: clamp(0, (var(--p) - .82) * 12, 1); }
 
@@ -103,6 +107,11 @@
 .found h2 { max-width: 15em; }
 .found p { font-size: clamp(20px, 2.1vw, 30px); }
 .found .second { width: auto; padding-inline: 24px; }
+.monthly { display: grid; gap: 24px; justify-items: start; padding: clamp(26px, 4vw, 56px); background: repeating-linear-gradient(transparent 0 58px, var(--rule) 58px 59px), var(--paper); border-top: 2px dashed var(--edge); }
+.monthly p { font-size: clamp(18px, 1.6vw, 24px); max-width: 42em; margin-top: 8px; }
+.monthly h2 { font-size: clamp(32px, 4.2vw, 64px); }
+.monthly .swapped { --w: 74vw; }
+.monthly .second { width: auto; padding-inline: 24px; background: var(--paper); }
 .doors { display: grid; gap: 18px; }
 .door { display: flex; flex-direction: column; gap: 8px; padding: 26px 26px 30px; background: var(--bg); color: var(--ink); border: 3px solid var(--ink); border-radius: 10px; text-decoration: none; font-size: 18px; }
 .door b { font: 800 clamp(26px, 2.9vw, 44px)/1.02 var(--font-display), sans-serif; letter-spacing: -.025em; }
@@ -136,19 +145,22 @@
 }
 @media (max-height: 600px) { .moving .clue p { display: none; } }
 @media (min-width: 900px) {
-  .opening { padding: 32px 6vw 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 4vw; }
+  .opening { padding: 32px 6vw 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 4vw; }
   .opening .masthead { grid-column: 1 / -1; }
-  .opening h1 { font-size: min(10vw, 21svh); align-self: end; }
-  .slip { grid-column: 2; grid-row: 2 / span 2; align-self: center; justify-self: end; width: min(100%, 520px); margin: 0 0 80px; transform: rotate(4deg); }
+  .opening h1 { font-size: min(6.9vw, 13.4svh); }
+  .pitch { align-self: center; gap: 3svh; }
+  .clipping { align-self: center; align-items: flex-end; margin: 0; }
+  .clipping .second { width: min(100%, 520px); }
+  .monthly .swapped { --w: 66vw; }
+  .slip { width: min(100%, 520px); margin: 0 0 118px; transform: rotate(4deg); }
   .sheet { font-size: clamp(18px, 1.5vw, 22px); padding: 24px 32px 14px; }
   .sheet p { padding: 12px 0; }
   .sheet .torn { height: 110px; font-size: 24px; }
   .torn i, .scrap { width: 260px; height: 88px; }
   .scrap { font-size: 62px; right: 32px; bottom: 24px; transform: translate(-90px, 104px) rotate(10deg); }
   @keyframes tear { 0%, 25% { transform: none; } 35% { transform: rotate(-4deg); } 82% { transform: translate(-98px, 120px) rotate(14deg); } }
-  .start { flex-flow: row wrap; max-width: none; }
-  .start .main, .start .second { width: auto; min-height: 64px; padding-inline: 28px; }
-  .start .plain { width: auto; padding-inline: 8px; }
+  .start { flex-flow: row wrap; }
+  .start .main { width: auto; min-height: 64px; padding-inline: 28px; }
   .clue { grid-template-columns: 1.3fr 1fr; gap: 40px; }
   .doors { grid-template-columns: 1fr 1fr; }
   .door { padding: 36px 40px 40px; font-size: 20px; }

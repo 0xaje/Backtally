@@ -47,6 +47,7 @@ export function Answer({ input, result, example }: Props) {
         {unsure && <Swap mistake={false} from={{ label: "Pay should be", value: money(result.correct.total) }} to={{ label: "Pay received", value: money(input.paid) }} />}
         <div className="say">
           {found && <p className="owed"><span className="marked">{owed}.</span></p>}
+          {(found || unsure) && <a href="#message" className="main">{found && gap > 0 ? "Get the words to ask for it" : "Get the words to ask payroll"}</a>}
           {result.status === "correct" && <p>Nothing is missing. You were paid exactly what your numbers give.</p>}
           {found && result.status === "several" && <p>Your answer points here, but another mistake gives the same amount. Ask payroll to confirm.</p>}
           {found && found.versions.length > 1 && <p>It could be any of {found.versions.length} shifts. They give the same amount, so the payslip has to show which one.</p>}
@@ -65,13 +66,13 @@ export function Answer({ input, result, example }: Props) {
 
       {(found || unsure || result.status === "possible" || !example) && !question && (
         <div className="columns">
-          {found && <Proof input={input} result={result} found={found} example={example} />}
-          {(unsure || result.status === "possible") && <Gap input={input} result={result} example={example} />}
           <div className="stack">
             {result.status !== "correct" && <CopyMessage text={payrollMessage(input, result, best ?? undefined)} label={found ? "Copy message for payroll" : "Copy question for payroll"} />}
             {!example && result.status === "correct" && <Feedback kind="correct" name="Pay is right" />}
             {!example && best && <Feedback key={best.kinds.join()} kind={best.kinds.length === 1 ? best.kinds[0]! : "two-mistakes"} name={best.kinds.length === 1 ? MISTAKES[best.kinds[0]!].name : "Two mistakes together"} />}
           </div>
+          {found && <Proof input={input} result={result} found={found} example={example} />}
+          {(unsure || result.status === "possible") && <Gap input={input} result={result} example={example} />}
         </div>
       )}
 

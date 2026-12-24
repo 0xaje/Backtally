@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { LiveLine } from "./LiveTotals.tsx";
 import { Logo } from "./Logo.tsx";
 import { Person } from "./Person.tsx";
+import { Swap } from "./Swap.tsx";
 import "./story.css";
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
   /** Money lost after 0, 1, 2… shifts. */
   lost: string[];
   suspects: { name: string; amount: string; fits: boolean }[];
+  monthly: { why: string; before: string; after: string; leftOver: string };
 }
 
 const part = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)));
@@ -26,7 +28,7 @@ function clock(minutes: number) {
  * Each scene gets --p, from 0 to 1, as it passes. The CSS turns that into movement. Without scripts,
  * or with animations turned off, --p stays at its end value, so every scene is a finished picture.
  */
-export function Story({ shifts, rate, should, paid, versions, lost, suspects }: Props) {
+export function Story({ shifts, rate, should, paid, versions, lost, suspects, monthly }: Props) {
   const root = useRef<HTMLElement>(null);
   const missing = lost.at(-1)!;
 
@@ -86,9 +88,15 @@ export function Story({ shifts, rate, should, paid, versions, lost, suspects }: 
       <header className="opening">
         <div className="masthead">
           <Logo />
-          <nav aria-label="Main"><Link href="/group">Is it only me?</Link><Link href="/accuracy">How often is it right?</Link><Link href="/built">How it’s built</Link></nav>
+          <nav aria-label="Main"><Link href="/check">Check my own pay</Link><Link href="/group">Is it only me?</Link><Link href="/accuracy">How often is it right?</Link></nav>
         </div>
-        <h1>Where did my money go?</h1>
+        <div className="pitch">
+          <h1>Pay looks wrong? Find the mistake behind it.</h1>
+          <p>Enter your hours and what you were paid. Backtally works backwards to the payroll mistake, then gives you the words to ask for your money.</p>
+          <div className="start"><Link href="/check" className="main">I’m paid by the hour</Link><Link href="/check/monthly" className="main">I’m paid by the month</Link></div>
+          <p className="promise">No email. No name. Your pay stays on your device.</p>
+        </div>
+        <div className="clipping">
         <div className="slip" role="img" aria-label={`Example payslip: ${shifts} shifts at ${rate} an hour. Pay should be ${should}. Pay received ${paid}. Missing ${missing}.`}>
           <div className="sheet">
             <p><b>Example payslip</b><span>Two weeks</span></p>
@@ -99,10 +107,7 @@ export function Story({ shifts, rate, should, paid, versions, lost, suspects }: 
           </div>
           <strong className="scrap">{missing}</strong>
         </div>
-        <div className="start">
-          <button type="button" className="main" onClick={follow}>Follow the missing {missing}</button>
-          <Link href="/check" className="second">Check my own pay</Link>
-          <a href="#your-turn" className="plain">Skip the story</a>
+          <button type="button" className="second" onClick={follow}>Where did the {missing} go?</button>
         </div>
       </header>
 
@@ -178,19 +183,25 @@ export function Story({ shifts, rate, should, paid, versions, lost, suspects }: 
           <p>Sam is owed <strong>{missing}</strong>, and now has the exact words to ask for it.</p>
           <Link href="/find?example=b" className="second">See the proof and the message</Link>
         </div>
+        <div className="monthly">
+          <div><h2>Paid by the month?</h2><p>An example from Nigeria. The pay changed, and nobody said why.</p></div>
+          <Swap mistake={false} from={{ label: "Take-home last month", value: monthly.before }} to={{ label: "Reached the bank this month", value: monthly.after }} />
+          <p><strong>{monthly.why}</strong> That leaves {monthly.leftOver} that no line on the payslip explains, so Backtally says so.</p>
+          <Link href="/month?example=a" className="second">See the monthly proof</Link>
+        </div>
         <div className="doors">
-          <Link href="/fool" className="door dark">
-            <svg viewBox="36 8 188 138" fill="none" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path className="note" d="M70 92V22H190V92" fill="var(--mark)" /><text className="note" x="130" y="76" textAnchor="middle">?</text><path d="M40 62V140H220V62L130 112Z" fill="var(--ink)" /></svg>
-            <b>Don’t trust it? Try to fool it.</b><span>Hide a mistake in a payslip. See if Backtally can find it.</span>
-          </Link>
-          <Link href="/check" className="door">
-            <svg viewBox="68 8 124 138" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" aria-hidden="true"><path d="M72 146V14H188V146" fill="var(--paper)" strokeLinejoin="round" /><path d="M92 42h42M92 68h56M92 94h34M156 42h12M160 68h8" /><path className="pen" d="M84 122C110 112 140 126 176 114" stroke="var(--red)" /></svg>
+          <Link href="/check" className="door dark">
+            <svg viewBox="68 8 124 138" fill="none" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" aria-hidden="true"><path d="M72 146V14H188V146" fill="var(--paper)" strokeLinejoin="round" /><path d="M92 42h42M92 68h56M92 94h34M156 42h12M160 68h8" /><path className="pen" d="M84 122C110 112 140 126 176 114" stroke="var(--red)" /></svg>
             <b>Now check your own pay.</b><span>No email. No name. Your pay stays on your device.</span>
+          </Link>
+          <Link href="/fool" className="door">
+            <svg viewBox="36 8 188 138" fill="none" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path className="note" d="M70 92V22H190V92" fill="var(--mark)" /><text className="note" x="130" y="76" textAnchor="middle">?</text><path d="M40 62V140H220V62L130 112Z" fill="var(--bg)" /></svg>
+            <b>Don’t trust it? Try to fool it.</b><span>Hide a mistake in a payslip. See if Backtally can find it.</span>
           </Link>
         </div>
         <footer>
           <LiveLine />
-          <nav aria-label="More about Backtally"><Link href="/month?example=a">Paid monthly? See a Nigerian example</Link><Link href="/group">Is it only me?</Link><Link href="/accuracy">How often is it right?</Link><Link href="/built">How it’s built</Link></nav>
+          <nav aria-label="More about Backtally"><Link href="/group">Is it only me?</Link><Link href="/accuracy">How often is it right?</Link><Link href="/built">How it’s built</Link></nav>
           <p className="small">Sam is invented. The sums are worked out by the same code that checks your pay.</p>
         </footer>
       </section>
