@@ -21,4 +21,8 @@ Other commands: `npm test`, `npm run test:backend` and `npm run test:groups` (bo
 
 ## Not real yet
 
-This is work in progress. No outside testers have used it yet, and it has not been compared with other tools or chatbots. See [PROGRESS.md](PROGRESS.md) for test results.
+This is work in progress. No outside testers have used it yet, and it has not been compared with other tools or chatbots.
+
+## Test results
+
+We locked 780 made-up payslips, then let Backtally answer each one once: 696 right, 80 unsure, 4 wrong. The payslips only contain mistakes we thought of, so real ones will be harder. The payslips and results are in [test/hidden](test/hidden).
