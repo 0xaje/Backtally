@@ -3,7 +3,7 @@ import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/googl
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const body = Atkinson_Hyperlegible_Next({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-body" });
+const body = Atkinson_Hyperlegible_Next({ subsets: ["latin"], weight: ["400", "600", "700"], adjustFontFallback: false, variable: "--font-body" });
 const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--font-display" });
 
 export const metadata: Metadata = {
